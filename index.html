@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكاة تطبيق رحلات - لوحة متكاملة</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c687a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #0f766e;
+      --success-bg: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --soft: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .storage-badge {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .quick-drivers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cancel-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .cancel-box.show {
+      display: block;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input {
+      width: auto;
+    }
+
+    .preview-box {
+      background: var(--soft);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.92rem;
+    }
+
+    .preview-row:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger-outline {
+      width: auto;
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    .confirm-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--danger-bg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+
+    .confirm-bar.show {
+      display: flex;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kpi .val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .driver-card {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .driver-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .driver-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-done {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-cancel {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid #e2e8f0;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>محاكاة تطبيق رحلات</h1>
+        <p>تسعير بالكيلومتر (حد أدنى 20.0)، عمولة 15%، رسوم إلغاء 10.0، ومتابعة السائقين</p>
+      </div>
+      <div class="storage-badge" id="storageStatus">جاري التحميل...</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>إضافة رحلة جديدة</h2>
+        <form id="tripForm">
+          <div class="field">
+            <label for="driverName">اسم السائق</label>
+            <input type="text" id="driverName" placeholder="مثال: أحمد حسن" />
+            <div class="quick-drivers" id="quickDrivers">
+              <button type="button" class="chip-btn" data-name="أحمد حسن">أحمد حسن</button>
+              <button type="button" class="chip-btn" data-name="محمود علي">محمود علي</button>
+              <button type="button" class="chip-btn" data-name="كريم سامي">كريم سامي</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="distanceKm">المسافة (كم)</label>
+            <input type="number" id="distanceKm" step="0.1" min="0" value="4.0" required />
+          </div>
+
+          <div class="field">
+            <label for="ratePerKm">سعر الكيلومتر</label>
+            <input type="number" id="ratePerKm" step="0.5" min="0" value="5.0" required />
+          </div>
+
+          <div class="field">
+            <label for="status">حالة الرحلة</label>
+            <select id="status">
+              <option value="Completed">مكتملة</option>
+              <option value="Cancelled">ملغاة</option>
+            </select>
+          </div>
+
+          <div class="cancel-box" id="cancelBox">
+            <div class="checkbox-row">
+              <input type="checkbox" id="driverAccepted" checked />
+              <label for="driverAccepted" style="margin:0;">تم قبول الرحلة من السائق قبل الإلغاء</label>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="cancelledBy">الطرف الذي ألغى الرحلة</label>
+              <select id="cancelledBy">
+                <option value="rider">الراكب</option>
+                <option value="driver">السائق</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" id="ratingField">
+            <label for="rating">تقييم الرحلة (من 1 إلى 5)</label>
+            <select id="rating">
+              <option value="5">5 نجوم</option>
+              <option value="4">4 نجوم</option>
+              <option value="3">3 نجوم</option>
+              <option value="2">2 نجمة</option>
+              <option value="1">1 نجمة</option>
+            </select>
+          </div>
+
+          <div class="preview-box" id="previewBox"></div>
+
+          <button type="submit" class="btn btn-primary">تسجيل الرحلة</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>ملخص الأداء العام</h2>
+          <div class="kpis" id="overallKpis"></div>
+        </div>
+
+        <div class="card">
+          <h2>ملخص وأرباح السائقين</h2>
+          <div class="drivers-grid" id="driversSummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <button type="button" class="chip-btn active" data-status-filter="ALL">الكل</button>
+          <button type="button" class="chip-btn" data-status-filter="Completed">مكتملة</button>
+          <button type="button" class="chip-btn" data-status-filter="Cancelled">ملغاة</button>
+          <select id="driverFilter" style="width:auto; padding:6px 10px; font-size:0.86rem;">
+            <option value="ALL">كل السائقين</option>
+          </select>
+        </div>
+
+        <div>
+          <button type="button" class="btn btn-danger-outline" id="clearAllBtn">مسح السجل بالكامل</button>
+          <div class="confirm-bar" id="confirmClearBar">
+            <span>تأكيد مسح كل الرحلات؟</span>
+            <button type="button" class="chip-btn active" id="confirmClearYes" style="background:var(--danger);border-color:var(--danger);">نعم، امسح</button>
+            <button type="button" class="chip-btn" id="confirmClearNo">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الرحلة</th>
+              <th>السائق</th>
+              <th>الحالة</th>
+              <th>الأجرة</th>
+              <th>رسوم الإلغاء</th>
+              <th>العمولة (15%)</th>
+              <th>صافي السائق</th>
+              <th>التقييم</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="tripsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ride_sim_trips_v1";
+    const MIN_FARE = 20.0;
+    const COMMISSION_RATE = 0.15;
+    const CANCEL_FEE = 10.0;
+
+    let trips = [];
+    let statusFilter = "ALL";
+    let driverFilter = "ALL";
+
+    const els = {
+      storageStatus: document.getElementById("storageStatus"),
+      tripForm: document.getElementById("tripForm"),
+      driverName: document.getElementById("driverName"),
+      distanceKm: document.getElementById("distanceKm"),
+      ratePerKm: document.getElementById("ratePerKm"),
+      status: document.getElementById("status"),
+      cancelBox: document.getElementById("cancelBox"),
+      driverAccepted: document.getElementById("driverAccepted"),
+      cancelledBy: document.getElementById("cancelledBy"),
+      ratingField: document.getElementById("ratingField"),
+      rating: document.getElementById("rating"),
+      previewBox: document.getElementById("previewBox"),
+      overallKpis: document.getElementById("overallKpis"),
+      driversSummary: document.getElementById("driversSummary"),
+      driverFilter: document.getElementById("driverFilter"),
+      tripsTbody: document.getElementById("tripsTbody"),
+      clearAllBtn: document.getElementById("clearAllBtn"),
+      confirmClearBar: document.getElementById("confirmClearBar"),
+      confirmClearYes: document.getElementById("confirmClearYes"),
+      confirmClearNo: document.getElementById("confirmClearNo")
+    };
+
+    function calculateTrip({ distanceKm, ratePerKm, status, driverAccepted, cancelledBy, rating, driverName }) {
+      const cleanDriver = (driverName || "").trim() || "سائق غير محدد";
+      const dist = Math.max(0, Number(distanceKm) || 0);
+      const rate = Math.max(0, Number(ratePerKm) || 0);
+
+      if (status === "Cancelled") {
+        const fee = (driverAccepted && cancelledBy === "rider") ? CANCEL_FEE : 0;
+        const commission = Number((fee * COMMISSION_RATE).toFixed(2));
+        const driverEarning = Number((fee - commission).toFixed(2));
+        return {
+          driver_name: cleanDriver,
+          status: "Cancelled",
+          fare: 0,
+          cancellation_fee: fee,
+          commission,
+          driver_earning: driverEarning,
+          rating: null
+        };
+      }
+
+      const rawFare = dist * rate;
+      const fare = Number(Math.max(MIN_FARE, rawFare).toFixed(2));
+      const commission = Number((fare * COMMISSION_RATE).toFixed(2));
+      const driverEarning = Number((fare - commission).toFixed(2));
+      const cleanRating = Math.min(5, Math.max(1, Number(rating) || 5));
+
+      return {
+        driver_name: cleanDriver,
+        status: "Completed",
+        fare,
+        cancellation_fee: 0,
+        commission,
+        driver_earning: driverEarning,
+        rating: cleanRating
+      };
+    }
+
+    function saveTrips() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+        els.storageStatus.textContent = "محفوظ تلقائياً في المتصفح";
+      } catch (e) {
+        els.storageStatus.textContent = "تعذر الحفظ التلقائي";
+      }
+    }
+
+    function loadTrips() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        trips = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(trips)) trips = [];
+        els.storageStatus.textContent = "محفوظ تلقائياً في المتصفح";
+      } catch (e) {
+        trips = [];
+        els.storageStatus.textContent = "تم بدء سجل جديد";
+      }
+    }
+
+    function syncFormVisibility() {
+      const isCancelled = els.status.value === "Cancelled";
+      els.cancelBox.classList.toggle("show", isCancelled);
+      els.ratingField.style.display = isCancelled ? "none" : "block";
+    }
+
+    function renderPreview() {
+      syncFormVisibility();
+      const calc = calculateTrip({
+        driverName: els.driverName.value,
+        distanceKm: els.distanceKm.value,
+        ratePerKm: els.ratePerKm.value,
+        status: els.status.value,
+        driverAccepted: els.driverAccepted.checked,
+        cancelledBy: els.cancelledBy.value,
+        rating: els.rating.value
+      });
+
+      els.previewBox.innerHTML = `
+        <div class="preview-row"><span>السائق:</span><span>${calc.driver_name}</span></div>
+        <div class="preview-row"><span>الأجرة المحسوبة:</span><span>${calc.fare.toFixed(2)}</span></div>
+        <div class="preview-row"><span>رسوم الإلغاء:</span><span>${calc.cancellation_fee.toFixed(2)}</span></div>
+        <div class="preview-row"><span>عمولة التطبيق (15%):</span><span>${calc.commission.toFixed(2)}</span></div>
+        <div class="preview-row"><span>صافي أرباح السائق:</span><span>${calc.driver_earning.toFixed(2)}</span></div>
+      `;
+    }
+
+    function renderOverallKpis() {
+      const totalTrips = trips.length;
+      const completed = trips.filter(t => t.status === "Completed");
+      const totalEarnings = trips.reduce((sum, t) => sum + t.driver_earning, 0);
+      const totalCommission = trips.reduce((sum, t) => sum + t.commission, 0);
+      const avgRating = completed.length
+        ? (completed.reduce((sum, t) => sum + (t.rating || 0), 0) / completed.length).toFixed(2)
+        : "—";
+
+      els.overallKpis.innerHTML = `
+        <div class="kpi"><div class="label">إجمالي الرحلات</div><div class="val">${totalTrips}</div></div>
+        <div class="kpi"><div class="label">صافي أرباح السائقين</div><div class="val">${totalEarnings.toFixed(2)}</div></div>
+        <div class="kpi"><div class="label">إجمالي العمولة</div><div class="val">${totalCommission.toFixed(2)}</div></div>
+        <div class="kpi"><div class="label">متوسط التقييم</div><div class="val">${avgRating}</div></div>
+      `;
+    }
+
+    function renderDriversSummaryAndFilter() {
+      const map = new Map();
+      for (const t of trips) {
+        if (!map.has(t.driver_name)) {
+          map.set(t.driver_name, {
+            name: t.driver_name,
+            completed: 0,
+            cancelled: 0,
+            earning: 0,
+            ratingsSum: 0,
+            ratingsCount: 0
+          });
+        }
+        const d = map.get(t.driver_name);
+        if (t.status === "Completed") {
+          d.completed += 1;
+          if (typeof t.rating === "number") {
+            d.ratingsSum += t.rating;
+            d.ratingsCount += 1;
+          }
+        } else {
+          d.cancelled += 1;
+        }
+        d.earning += t.driver_earning;
+      }
+
+      const currentSelected = els.driverFilter.value;
+      els.driverFilter.innerHTML = `<option value="ALL">كل السائقين</option>`;
+      for (const name of map.keys()) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        els.driverFilter.appendChild(opt);
+      }
+      if ([...map.keys()].includes(currentSelected)) {
+        els.driverFilter.value = currentSelected;
+        driverFilter = currentSelected;
+      } else {
+        els.driverFilter.value = "ALL";
+        driverFilter = "ALL";
+      }
+
+      if (map.size === 0) {
+        els.driversSummary.innerHTML = `<div class="empty">لا توجد بيانات سائقين بعد.</div>`;
+        return;
+      }
+
+      els.driversSummary.innerHTML = [...map.values()].map(d => {
+        const avg = d.ratingsCount ? (d.ratingsSum / d.ratingsCount).toFixed(2) : "—";
+        return `
+          <div class="driver-card">
+            <h3>${d.name}</h3>
+            <div class="driver-stat"><span>مكتملة / ملغاة:</span><strong>${d.completed} / ${d.cancelled}</strong></div>
+            <div class="driver-stat"><span>صافي الأرباح:</span><strong>${d.earning.toFixed(2)}</strong></div>
+            <div class="driver-stat"><span>متوسط التقييم:</span><strong>${avg}</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const filtered = trips.filter(t => {
+        const matchStatus = statusFilter === "ALL" || t.status === statusFilter;
+        const matchDriver = driverFilter === "ALL" || t.driver_name === driverFilter;
+        return matchStatus && matchDriver;
+      });
+
+      if (filtered.length === 0) {
+        els.tripsTbody.innerHTML = `<tr><td colspan="9" class="empty">لا توجد رحلات مطابقة للفلتر الحالي.</td></tr>`;
+        return;
+      }
+
+      els.tripsTbody.innerHTML = filtered.map(t => {
+        const statusBadge = t.status === "Completed"
+          ? `<span class="badge badge-done">مكتملة</span>`
+          : `<span class="badge badge-cancel">ملغاة</span>`;
+        const ratingText = t.rating ? `${t.rating} / 5` : "—";
+
+        return `
+          <tr>
+            <td>#${t.trip_id}</td>
+            <td>${t.driver_name}</td>
+            <td>${statusBadge}</td>
+            <td>${t.fare.toFixed(2)}</td>
+            <td>${t.cancellation_fee.toFixed(2)}</td>
+            <td>${t.commission.toFixed(2)}</td>
+            <td><strong>${t.driver_earning.toFixed(2)}</strong></td>
+            <td>${ratingText}</td>
+            <td><button type="button" class="del-btn" data-id="${t.trip_id}">حذف</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderPreview();
+      renderOverallKpis();
+      renderDriversSummaryAndFilter();
+      renderTable();
+    }
+
+    [els.driverName, els.distanceKm, els.ratePerKm, els.status, els.driverAccepted, els.cancelledBy, els.rating]
+      .forEach(input => input.addEventListener("input", renderPreview));
+
+    document.getElementById("quickDrivers").addEventListener("click", (e) => {
+      if (e.target.matches(".chip-btn")) {
+        els.driverName.value = e.target.dataset.name;
+        renderPreview();
+      }
+    });
+
+    els.tripForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const calc = calculateTrip({
+        driverName: els.driverName.value,
+        distanceKm: els.distanceKm.value,
+        ratePerKm: els.ratePerKm.value,
+        status: els.status.value,
+        driverAccepted: els.driverAccepted.checked,
+        cancelledBy: els.cancelledBy.value,
+        rating: els.rating.value
+      });
+
+      const nextId = trips.length ? Math.max(...trips.map(t => t.trip_id)) + 1 : 101;
+      trips.unshift({
+        trip_id: nextId,
+        ...calc
+      });
+
+      saveTrips();
+      renderAll();
+    });
+
+    document.querySelectorAll("[data-status-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-status-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        statusFilter = btn.dataset.statusFilter;
+        renderTable();
+      });
+    });
+
+    els.driverFilter.addEventListener("change", () => {
+      driverFilter = els.driverFilter.value;
+      renderTable();
+    });
+
+    els.tripsTbody.addEventListener("click", (e) => {
+      if (e.target.matches(".del-btn")) {
+        const id = Number(e.target.dataset.id);
+        trips = trips.filter(t => t.trip_id !== id);
+        saveTrips();
+        renderAll();
+      }
+    });
+
+    els.clearAllBtn.addEventListener("click", () => {
+      els.confirmClearBar.classList.add("show");
+    });
+
+    els.confirmClearNo.addEventListener("click", () => {
+      els.confirmClearBar.classList.remove
